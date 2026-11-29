@@ -1,0 +1,9 @@
+alembic
+fastapi
+httpx
+prometheus-client
+psycopg[binary]
+sqlalchemy
+uvicorn
+pytest
+ruff
