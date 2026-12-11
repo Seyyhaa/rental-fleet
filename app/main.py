@@ -33,7 +33,7 @@ async def invalid_request(request, exc):
     ]
     return JSONResponse({"detail": problems}, status_code=422)
 
-
+# Track request duration, assign request IDs, and record application errors.
 @app.middleware("http")
 async def observe(request: Request, call_next):
     started = time.monotonic()
@@ -79,12 +79,12 @@ async def observe(request: Request, call_next):
         logger.log(logging.ERROR if status >= 500 else logging.INFO, json.dumps(record))
     return response
 
-
+# Check whether the application process is running.
 @app.get("/health/live")
 def live():
     return {"status": "live"}
 
-
+# Verify database connectivity and migration readiness.
 @app.get("/health/ready")
 def ready(response: Response):
     try:
