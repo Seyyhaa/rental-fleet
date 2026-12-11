@@ -35,6 +35,7 @@ def listings(
     end: AwareDatetime | None = None,
     db=Depends(database),
 ):
+    # Ensure pickup and return dates are both provided and the return date is later.
     if (start is None) != (end is None) or (start and end <= start):
         raise HTTPException(422, "Enter a valid pickup and return range")
     return search(db, request, destination, kind, max_price, currency, start, end)
@@ -63,6 +64,7 @@ def branches(tenant: str, request: Request, db=Depends(database)):
 @router.post("/shops/{tenant}/branches", status_code=201)
 def create_branch(tenant: str, body: Branch, request: Request, db=Depends(database)):
     staff(actor(request), tenant, ("owner",))
+    # Verify that the selected administrative location exists before creating a branch.
     if not one(db, "SELECT code FROM places WHERE code=:code", code=body.place_code):
         raise HTTPException(422, "Select an administrative location")
     branch = uid()
@@ -81,6 +83,7 @@ def create_branch(tenant: str, body: Branch, request: Request, db=Depends(databa
 def update_branch(
     tenant: str, branch: str, body: Branch, request: Request, db=Depends(database)
 ):
+    # Only shop owners are authorized to register new bikes.
     staff(actor(request), tenant, ("owner",))
     if not one(db, "SELECT code FROM places WHERE code=:code", code=body.place_code):
         raise HTTPException(422, "Select an administrative location")

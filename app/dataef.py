@@ -22,9 +22,11 @@ PORTAL = "https://data.mef.gov.kh"
 def records(level, content, source_date):
     dataset, size = DATASETS[level]
     result = {}
+    # Remove the CSV byte-order mark and read the exported administrative records.
     for row in csv.DictReader(io.StringIO(content.lstrip("\ufeff\r\n"))):
         code = row[f"{level}_code"].strip()
         names = [row[f"{level}_{locale}"].strip() for locale in ("en", "kh")]
+        # Validate administrative codes and reject duplicate or incomplete records.
         if (
             len(code) != size
             or not code.isascii()
@@ -46,7 +48,7 @@ def records(level, content, source_date):
         raise ValueError(f"Empty DataEF {level} export")
     return result
 
-
+# Validate province and district relationships before updating the database.
 def refresh(data):
     if any(
         r["province"] not in data["province"]

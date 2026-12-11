@@ -17,6 +17,7 @@ LISTINGS = """
 
 
 def approved(tenant, request):
+    # Only allow listings from shops that have completed the approval process.
     return (
         call("identity", "GET", f"/shops/{tenant}/status", request)["status"]
         == "approved"
@@ -53,9 +54,11 @@ def search(db, request, destination, kind, max_price, currency, start, end):
         price=max_price,
     )
     db.rollback()
+    # Collect unique shop IDs to avoid checking the same shop multiple times.
     shops = {bike["tenant_id"] for bike in result}
     eligible = {tenant for tenant in shops if approved(tenant, request)}
     result = [bike for bike in result if bike["tenant_id"] in eligible]
+    # Check booking availability only when the customer provides a date range.
     if start and result:
         blocked = set(
             call(
